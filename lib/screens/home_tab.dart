@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_theme.dart';
-import '../models/job_models.dart';
+import '../main.dart' show authRepositoryProvider;
 import '../state/partner_app_state.dart';
 import '../widgets/job_card.dart';
 
-class HomeTab extends StatelessWidget {
+class HomeTab extends ConsumerWidget {
   final Function(int) onJobTap;
   const HomeTab({required this.onJobTap, Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vendorName = ref.watch(authRepositoryProvider).getCurrentVendorName() ?? 'Partner';
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -20,12 +23,12 @@ class HomeTab extends StatelessWidget {
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text('Good afternoon,', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
-                  SizedBox(height: 2),
-                  Text('Suresh Patil', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 4),
-                  Text('Top Rated Partner • 4.92', style: TextStyle(fontSize: 11, color: Color(0xFF059669))),
+                children: [
+                  const Text('Good afternoon,', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+                  const SizedBox(height: 2),
+                  Text(vendorName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  const Text('Partner', style: TextStyle(fontSize: 11, color: Color(0xFF059669))),
                 ],
               ),
               Column(

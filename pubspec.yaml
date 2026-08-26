@@ -54,6 +54,9 @@ dependencies:
   # HTTP & Networking
   http: ^1.1.0
   dio: ^5.3.0
+  url_launcher: ^6.3.0
+  image_picker: ^1.1.2
+  app_links: ^6.3.2
 
   # Local Storage
   shared_preferences: ^2.2.0

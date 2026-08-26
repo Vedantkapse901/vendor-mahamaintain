@@ -70,5 +70,9 @@ app.*.map.json
 # Coverage
 coverage/
 
+# Server secrets - real DB/SMS/API credentials live here, never commit them.
+# Deploy config.php by hand from config.php.example.
+server/config.php
+
 # Exceptions to above rules.
 !/packages/flutter_tools/test/flutter_release_bundle_data/linux/x64/libc.so.6

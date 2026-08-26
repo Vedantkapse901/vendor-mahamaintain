@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../main.dart' show authRepositoryProvider;
 import '../state/partner_app_state.dart';
 
-class ProfileTab extends StatefulWidget {
+class ProfileTab extends ConsumerStatefulWidget {
   const ProfileTab({Key? key}) : super(key: key);
 
   @override
-  State<ProfileTab> createState() => _ProfileTabState();
+  ConsumerState<ProfileTab> createState() => _ProfileTabState();
 }
 
-class _ProfileTabState extends State<ProfileTab> {
+class _ProfileTabState extends ConsumerState<ProfileTab> {
   @override
   Widget build(BuildContext context) {
+    final authRepository = ref.watch(authRepositoryProvider);
+    final vendorName = authRepository.getCurrentVendorName() ?? 'Partner';
+    final vendorPhone = authRepository.getCurrentVendorPhone();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -34,13 +40,11 @@ class _ProfileTabState extends State<ProfileTab> {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text('Suresh Patil', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    SizedBox(height: 2),
-                    Text('Top Rated Partner • 4.92', style: TextStyle(fontSize: 11, color: Color(0xFF059669))),
-                    SizedBox(height: 2),
-                    Text('Electrician • Plumber • Carpenter • Mira Road',
-                        style: TextStyle(fontSize: 10, color: Color(0xFF64748B))),
+                  children: [
+                    Text(vendorName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 2),
+                    if (vendorPhone != null)
+                      Text('+91 $vendorPhone', style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
                   ],
                 ),
               ),
@@ -138,9 +142,7 @@ class _ProfileTabState extends State<ProfileTab> {
                       const SnackBar(content: Text('Creating support ticket...')),
                     )),
                 _divider(),
-                _menuItem('📄', 'Documents & Verification', () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('All documents verified ✓')),
-                    )),
+                _menuItem('📄', 'Documents & Verification', () => context.push('/verification')),
                 _divider(),
                 _menuItem('📊', 'GPS Error Analytics (Admin)', () => _showGpsAnalytics()),
               ],
@@ -188,9 +190,11 @@ class _ProfileTabState extends State<ProfileTab> {
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
                       TextButton(
-                        onPressed: () {
+                        onPressed: () async {
                           Navigator.pop(ctx);
-                          context.go('/login');
+                          await ref.read(authRepositoryProvider).logout();
+                          partnerAppState.resetSession();
+                          if (context.mounted) context.go('/login');
                         },
                         child: const Text('Logout', style: TextStyle(color: Colors.red)),
                       ),

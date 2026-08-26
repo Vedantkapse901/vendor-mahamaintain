@@ -240,21 +240,24 @@ class _PartnerDashboardState extends State<PartnerDashboard> {
   }
 
   Widget _buildBottomNav() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade100)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _navTab('🏠', 'Home', 0),
-          _navTab('📋', 'Bookings', 1),
-          _navTab('💰', 'Earnings', 2),
-          _navTab('🗺️', 'Map', 3),
-          _navTab('🏢', 'Society', 4),
-          _navTab('👤', 'Profile', 5),
-        ],
+    return SafeArea(
+      top: false,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: Colors.grey.shade100)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _navTab('🏠', 'Home', 0),
+            _navTab('📋', 'Bookings', 1),
+            _navTab('💰', 'Earnings', 2),
+            _navTab('🗺️', 'Map', 3),
+            _navTab('🏢', 'Society', 4),
+            _navTab('👤', 'Profile', 5),
+          ],
+        ),
       ),
     );
   }

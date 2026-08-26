@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../models/job_models.dart';
 
 enum GpsErrorFrequency { low, medium, high }
@@ -8,6 +9,11 @@ enum GpsErrorFrequency { low, medium, high }
 /// online status and GPS-error simulation config. Mirrors the single
 /// global JS state object from the reference HTML mockup.
 class PartnerAppState extends ChangeNotifier {
+  static const _keyOnboardingCompleted = 'onboarding_completed';
+  static const _keyDigilockerStepDone = 'digilocker_step_done';
+  static const _keyCategoriesStepDone = 'categories_step_done';
+  static const _keySelfieStepDone = 'selfie_step_done';
+
   List<Job> jobs = sampleJobs();
   bool isOnline = true;
   int walletBalance = 14280;
@@ -16,7 +22,20 @@ class PartnerAppState extends ChangeNotifier {
   final List<TrackingError> activeTrackingErrors = [];
 
   bool onboardingCompleted = false;
-  int onboardingProgress = 65;
+
+  // Each step is tracked independently - completing one never implies the
+  // others are done. Onboarding progress is derived from how many of these
+  // are actually true, each only ever set after the backend confirms that
+  // specific step (DigiLocker connected, categories saved, selfie
+  // approved) - never optimistically.
+  bool digilockerStepDone = false;
+  bool categoriesStepDone = false;
+  bool selfieStepDone = false;
+
+  int get onboardingProgress {
+    final done = [digilockerStepDone, categoriesStepDone, selfieStepDone].where((d) => d).length;
+    return (done * 100 / 3).round();
+  }
 
   final Random _random = Random();
 
@@ -138,27 +157,60 @@ class PartnerAppState extends ChangeNotifier {
     return err;
   }
 
+  /// Loads persisted onboarding progress, if any. Call once at app startup
+  /// before the router is built, so a vendor who restarts the app mid- (or
+  /// post-) onboarding doesn't lose that progress.
+  Future<void> restore() async {
+    final prefs = await SharedPreferences.getInstance();
+    onboardingCompleted = prefs.getBool(_keyOnboardingCompleted) ?? false;
+    digilockerStepDone = prefs.getBool(_keyDigilockerStepDone) ?? false;
+    categoriesStepDone = prefs.getBool(_keyCategoriesStepDone) ?? false;
+    selfieStepDone = prefs.getBool(_keySelfieStepDone) ?? false;
+  }
+
+  Future<void> _persist() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyOnboardingCompleted, onboardingCompleted);
+    await prefs.setBool(_keyDigilockerStepDone, digilockerStepDone);
+    await prefs.setBool(_keyCategoriesStepDone, categoriesStepDone);
+    await prefs.setBool(_keySelfieStepDone, selfieStepDone);
+  }
+
+  // Bank account verification is not part of onboarding - it's gated behind
+  // the first withdrawal instead (see EarningsTab), so vendors can onboard
+  // and start getting matched to jobs immediately without waiting on
+  // RazorpayX approval.
   void completeOnboardingStep(int step) {
     switch (step) {
-      case 1:
-        onboardingProgress = max(onboardingProgress, 80);
+      case 1: // Identity & PAN (DigiLocker)
+        digilockerStepDone = true;
         break;
-      case 2:
-        onboardingProgress = max(onboardingProgress, 90);
+      case 2: // Service Categories
+        categoriesStepDone = true;
         break;
-      case 3:
-        onboardingProgress = max(onboardingProgress, 95);
-        break;
-      case 4:
-        onboardingProgress = 100;
+      case 3: // Live Selfie Verification
+        selfieStepDone = true;
         break;
     }
     notifyListeners();
+    _persist();
   }
 
   void finishOnboarding() {
     onboardingCompleted = true;
     notifyListeners();
+    _persist();
+  }
+
+  /// Called on logout so the next login starts from a clean slate instead
+  /// of remembering this session's onboarding progress.
+  void resetSession() {
+    onboardingCompleted = false;
+    digilockerStepDone = false;
+    categoriesStepDone = false;
+    selfieStepDone = false;
+    notifyListeners();
+    _persist();
   }
 }
 

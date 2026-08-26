@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../config/app_theme.dart';
+import '../main.dart' show authRepositoryProvider;
+import '../models/bank_verification_model.dart';
+import '../repositories/bank_verification_repository.dart';
 import '../state/partner_app_state.dart';
 
-class EarningsTab extends StatefulWidget {
+class EarningsTab extends ConsumerStatefulWidget {
   const EarningsTab({Key? key}) : super(key: key);
 
   @override
-  State<EarningsTab> createState() => _EarningsTabState();
+  ConsumerState<EarningsTab> createState() => _EarningsTabState();
 }
 
-class _EarningsTabState extends State<EarningsTab> {
+class _EarningsTabState extends ConsumerState<EarningsTab> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -196,12 +201,13 @@ class _EarningsTabState extends State<EarningsTab> {
   }
 
   void _showWithdrawModal() {
+    final vendorId = ref.read(authRepositoryProvider).getCurrentUserId();
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
         insetPadding: const EdgeInsets.all(20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        child: _WithdrawModal(),
+        child: _WithdrawModal(vendorId: vendorId),
       ),
     );
   }
@@ -219,21 +225,60 @@ class _EarningsTabState extends State<EarningsTab> {
 }
 
 class _WithdrawModal extends StatefulWidget {
+  final String? vendorId;
+  const _WithdrawModal({required this.vendorId});
+
   @override
   State<_WithdrawModal> createState() => _WithdrawModalState();
 }
 
 class _WithdrawModalState extends State<_WithdrawModal> {
+  final _bankVerificationRepository = BankVerificationRepository();
   late TextEditingController _amountController;
+
+  bool _loadingStatus = true;
+  BankVerificationStatus _status = BankVerificationStatus.notSubmitted;
+  String? _accountLast4;
 
   @override
   void initState() {
     super.initState();
     _amountController = TextEditingController(text: '5000');
+    _loadBankStatus();
+  }
+
+  Future<void> _loadBankStatus() async {
+    final vendorId = widget.vendorId;
+    if (vendorId == null) {
+      setState(() => _loadingStatus = false);
+      return;
+    }
+    try {
+      final info = await _bankVerificationRepository.fetchStatus(vendorId);
+      if (!mounted) return;
+      setState(() {
+        _status = info.status;
+        _accountLast4 = info.accountNumberLast4;
+        _loadingStatus = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingStatus = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_loadingStatus) {
+      return const Padding(
+        padding: EdgeInsets.all(40),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (_status != BankVerificationStatus.verified) {
+      return _unverifiedPrompt();
+    }
+
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -242,7 +287,8 @@ class _WithdrawModalState extends State<_WithdrawModal> {
         children: [
           const Text('Withdraw to Bank', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          const Text('Instant transfer to linked account (XXXX-4521)', style: TextStyle(fontSize: 12, color: Color(0xFF64748B))),
+          Text('Instant transfer to verified account (XXXX-${_accountLast4 ?? "----"})',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B))),
           const SizedBox(height: 16),
           const Text('Amount to Withdraw', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
           const SizedBox(height: 6),
@@ -290,6 +336,73 @@ class _WithdrawModalState extends State<_WithdrawModal> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
                   child: const Text('Withdraw Now', style: TextStyle(color: Colors.white)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _unverifiedPrompt() {
+    final pending = _status == BankVerificationStatus.pending;
+    return Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: pending ? const Color(0xFFFEF3C7) : const Color(0xFFFFE3D1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            alignment: Alignment.center,
+            child: Text(pending ? '⏳' : '🏦', style: const TextStyle(fontSize: 26)),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            pending ? 'Bank Verification In Progress' : 'Add Your Bank Account',
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            pending
+                ? "We're confirming your bank account with a small verification credit. This usually takes a minute - try again shortly."
+                : 'To withdraw earnings, add and verify a bank account first. We confirm it with a small real bank credit before your first withdrawal.',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B), height: 1.4),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  child: const Text('Not Now'),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: pending
+                      ? _loadBankStatus
+                      : () async {
+                          Navigator.pop(context);
+                          await context.push('/bank-verification');
+                        },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.saffron,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  child: Text(pending ? 'Refresh' : 'Add Bank Account', style: const TextStyle(color: Colors.white)),
                 ),
               ),
             ],
