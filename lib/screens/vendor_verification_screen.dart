@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/error_messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../config/app_theme.dart';
@@ -66,7 +67,7 @@ class _VendorVerificationScreenState extends ConsumerState<VendorVerificationScr
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _statusError = e.toString();
+        _statusError = friendlyErrorMessage(e);
         _loadingStatus = false;
       });
     }
@@ -91,7 +92,7 @@ class _VendorVerificationScreenState extends ConsumerState<VendorVerificationScr
       }
     } catch (e) {
       if (mounted) {
-        showAppToast(context, e.toString(), type: ToastType.error);
+        showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
       }
     } finally {
       if (mounted) setState(() => _startingVerification = false);

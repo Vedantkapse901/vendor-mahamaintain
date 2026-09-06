@@ -206,7 +206,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Channel\n',
+                                  text: 'Maha Maintain Pro\n',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: isSmall ? 26 : 32,
@@ -216,7 +216,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                                   ),
                                 ),
                                 TextSpan(
-                                  text: 'Partners',
+                                  text: 'Partner',
                                   style: TextStyle(
                                     color: const Color(0xFFFFD700),
                                     fontSize: isSmall ? 26 : 32,

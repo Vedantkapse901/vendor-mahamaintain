@@ -98,6 +98,7 @@ class AppRouter {
               if (authRepository.hasCompletedOnboardingBefore) {
                 partnerAppState.finishOnboarding();
               }
+              partnerAppState.setVendorId(authRepository.getCurrentUserId());
               context.go('/dashboard');
             },
             onBackPress: () {
@@ -116,6 +117,7 @@ class AppRouter {
             phoneNumber: _currentPhoneForOtp ?? '+91',
             onVerificationSuccess: () {
               partnerAppState.finishOnboarding();
+              partnerAppState.setVendorId(authRepository.getCurrentUserId());
               context.go('/dashboard');
             },
             onUseOtpInstead: (phone) {
@@ -142,6 +144,7 @@ class AppRouter {
           builder: (context, state) => VendorRegistrationScreen(
             phoneNumber: _currentPhoneForOtp ?? '+91',
             onRegistered: () {
+              partnerAppState.setVendorId(authRepository.getCurrentUserId());
               context.go('/dashboard');
             },
           ),

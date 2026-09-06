@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../utils/error_messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_theme.dart';
 import '../main.dart';
@@ -91,7 +92,7 @@ class _BankVerificationScreenState extends ConsumerState<BankVerificationScreen>
       );
       await _refreshStatus();
     } catch (e) {
-      if (mounted) showAppToast(context, e.toString(), type: ToastType.error);
+      if (mounted) showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

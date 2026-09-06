@@ -215,16 +215,16 @@ class _OtpScreenState extends ConsumerState<OtpScreen>
                         ),
                         SizedBox(height: isSmall ? 16 : 20),
                         Text(
-                          'Channel',
+                          'Maha Maintain Pro',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: isSmall ? 24 : 28,
+                            fontSize: isSmall ? 22 : 26,
                             fontWeight: FontWeight.bold,
                             letterSpacing: -0.5,
                           ),
                         ),
                         Text(
-                          'Partners',
+                          'Partner',
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: isSmall ? 24 : 28,

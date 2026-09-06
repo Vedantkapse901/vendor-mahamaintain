@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/error_messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../config/app_theme.dart';
@@ -54,7 +55,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       }
     } catch (e) {
       if (mounted) {
-        showAppToast(context, 'Could not check DigiLocker status: $e', type: ToastType.error);
+        showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
       }
     } finally {
       if (mounted) setState(() => _checkingDigiLocker = false);
@@ -88,7 +89,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         _step(3, 'Selfie submitted for review.');
       }
     } catch (e) {
-      if (mounted) showAppToast(context, 'Could not check selfie status: $e', type: ToastType.error);
+      if (mounted) showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
     } finally {
       if (mounted) setState(() => _checkingSelfie = false);
     }
@@ -149,7 +150,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       child: const Text('👷', style: TextStyle(fontSize: 38)),
                     ),
                     const SizedBox(height: 16),
-                    const Text('Welcome to Channel Partners!',
+                    const Text('Welcome to Maha Maintain Pro Partner!',
                         textAlign: TextAlign.center,
                         style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),

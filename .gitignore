@@ -74,5 +74,9 @@ coverage/
 # Deploy config.php by hand from config.php.example.
 server/config.php
 
+# FCM service account private key - grants push-send privileges. Deploy by
+# hand directly to the server, never commit it.
+server/fcm-service-account.json
+
 # Exceptions to above rules.
 !/packages/flutter_tools/test/flutter_release_bundle_data/linux/x64/libc.so.6

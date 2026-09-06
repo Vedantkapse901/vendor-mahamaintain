@@ -51,6 +51,7 @@ class _MahaMaintainVendorAppState extends ConsumerState<MahaMaintainVendorApp> {
       authRepository.restoreSession(),
       partnerAppState.restore(),
     ]);
+    partnerAppState.setVendorId(authRepository.getCurrentUserId());
 
     _router = AppRouter.createRouter(authRepository);
     DeepLinkService.init(_router);
@@ -70,7 +71,7 @@ class _MahaMaintainVendorAppState extends ConsumerState<MahaMaintainVendorApp> {
   Widget build(BuildContext context) {
     if (_showSplash || !_sessionRestored) {
       return MaterialApp(
-        title: 'Channel Partners',
+        title: 'Maha Maintain Pro Partner',
         theme: AppTheme.lightTheme,
         darkTheme: AppTheme.darkTheme,
         themeMode: ThemeMode.light,
@@ -86,7 +87,7 @@ class _MahaMaintainVendorAppState extends ConsumerState<MahaMaintainVendorApp> {
     }
 
     return MaterialApp.router(
-      title: 'Channel Partners',
+      title: 'Maha Maintain Pro Partner',
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.light,

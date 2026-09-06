@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/error_messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_theme.dart';
 import '../main.dart';
@@ -55,7 +56,7 @@ class _ServiceCategoriesScreenState extends ConsumerState<ServiceCategoriesScree
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = friendlyErrorMessage(e);
         _loading = false;
       });
     }
@@ -77,7 +78,7 @@ class _ServiceCategoriesScreenState extends ConsumerState<ServiceCategoriesScree
       showAppToast(context, 'Service categories saved', type: ToastType.success);
       Navigator.of(context).pop(true);
     } catch (e) {
-      if (mounted) showAppToast(context, e.toString(), type: ToastType.error);
+      if (mounted) showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

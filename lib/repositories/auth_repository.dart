@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/kyc_backend_config.dart';
+import '../utils/error_messages.dart';
 
 sealed class AuthResult {
   const AuthResult();
@@ -111,7 +112,7 @@ class SupabaseAuthRepository {
       }
       return const AuthSuccess();
     } catch (e) {
-      return AuthError('Could not send OTP: $e');
+      return AuthError(friendlyErrorMessage(e));
     }
   }
 
@@ -139,7 +140,7 @@ class SupabaseAuthRepository {
       }
       return AuthNeedsRegistration(phoneNumber);
     } catch (e) {
-      return AuthError('Could not verify OTP: $e');
+      return AuthError(friendlyErrorMessage(e));
     }
   }
 
@@ -164,7 +165,7 @@ class SupabaseAuthRepository {
       await _persistSession();
       return const AuthSuccess();
     } catch (e) {
-      return AuthError('Could not verify M-PIN: $e');
+      return AuthError(friendlyErrorMessage(e));
     }
   }
 
@@ -190,7 +191,7 @@ class SupabaseAuthRepository {
       }
       return AuthError(data['message']?.toString() ?? 'Could not set M-PIN');
     } catch (e) {
-      return AuthError('Could not set M-PIN: $e');
+      return AuthError(friendlyErrorMessage(e));
     }
   }
 
@@ -222,7 +223,7 @@ class SupabaseAuthRepository {
       }
       return AuthError(data['message']?.toString() ?? 'Could not complete registration');
     } catch (e) {
-      return AuthError('Could not complete registration: $e');
+      return AuthError(friendlyErrorMessage(e));
     }
   }
 

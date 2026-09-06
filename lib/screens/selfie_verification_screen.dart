@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../utils/error_messages.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import '../config/app_theme.dart';
@@ -65,7 +66,7 @@ class _SelfieVerificationScreenState extends ConsumerState<SelfieVerificationScr
         setState(() => _capturedSelfie = photo);
       }
     } catch (e) {
-      if (mounted) showAppToast(context, 'Could not open camera: $e', type: ToastType.error);
+      if (mounted) showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
     } finally {
       if (mounted) setState(() => _capturing = false);
     }
@@ -84,7 +85,7 @@ class _SelfieVerificationScreenState extends ConsumerState<SelfieVerificationScr
       showAppToast(context, 'Selfie submitted for review', type: ToastType.success);
       await _refreshStatus();
     } catch (e) {
-      if (mounted) showAppToast(context, e.toString(), type: ToastType.error);
+      if (mounted) showAppToast(context, friendlyErrorMessage(e), type: ToastType.error);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }

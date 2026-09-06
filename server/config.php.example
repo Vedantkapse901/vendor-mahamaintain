@@ -80,6 +80,17 @@ define('RAZORPAY_API_BASE', 'https://api.razorpay.com/v1');
 define('SELFIE_UPLOAD_DIR', __DIR__ . '/uploads/selfies');
 define('SELFIE_MAX_BYTES', 5 * 1024 * 1024); // 5 MB
 
+// ---------------------------------------------------------------------
+// Job before/after photos
+//
+// Unlike selfies these aren't sensitive KYC documents - the customer and
+// (eventually) admin need to view them - so this directory is public, with
+// no .htaccess deny-all.
+// ---------------------------------------------------------------------
+define('JOB_PHOTO_UPLOAD_DIR', __DIR__ . '/uploads/jobs');
+define('JOB_PHOTO_BASE_URL', 'https://yourdomain.com/mahamaintainpro/api/uploads/jobs/');
+define('JOB_PHOTO_MAX_BYTES', 5 * 1024 * 1024); // 5 MB
+
 function db(): PDO
 {
     static $pdo = null;
